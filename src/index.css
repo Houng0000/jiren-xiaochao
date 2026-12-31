@@ -8,6 +8,11 @@
 }
 
 html,
+body {
+  overflow: hidden; /* 捲動只發生在內部區塊，避免 iOS 鍵盤彈出時整頁位移 */
+}
+
+html,
 body,
 #root {
   height: 100%;
