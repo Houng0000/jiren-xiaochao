@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useVisualViewport } from '../hooks/useVisualViewport';
 
 export interface ConfirmAction {
   label: string;
@@ -17,9 +18,10 @@ export default function ConfirmDialog({
   actions: ConfirmAction[];
   onCancel: () => void;
 }) {
+  const vv = useVisualViewport();
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center p-6 anim-fade">
-      <div className="absolute inset-0 bg-black/35" onClick={onCancel} />
+    <div className="absolute inset-0 z-50 flex items-center justify-center p-6 anim-fade" style={vv.frameStyle}>
+      <div className="absolute inset-0 touch-none bg-black/35" onClick={onCancel} />
       <div className="relative w-full rounded-3xl bg-white p-5 shadow-2xl">
         <h3 className="text-[18px] font-semibold">{title}</h3>
         <div className="mt-2 text-[15px] leading-relaxed text-sub">{message}</div>

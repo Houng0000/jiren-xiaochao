@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, Check, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import type { TimelineNote } from '../types/models';
 import { formatDateTW } from '../utils/dateUtils';
@@ -14,6 +14,14 @@ export default function Timeline({ notes, onEdit, onArchive, onDelete }: Props) 
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [menu, setMenu] = useState<string | null>(null);
+  const editRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!editing) return;
+    editRef.current?.focus({ preventScroll: true });
+    const t = window.setTimeout(() => editRef.current?.scrollIntoView({ block: 'nearest' }), 120);
+    return () => window.clearTimeout(t);
+  }, [editing]);
 
   const sorted = [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -42,7 +50,7 @@ export default function Timeline({ notes, onEdit, onArchive, onDelete }: Props) 
             {editing === n.id ? (
               <div className="mt-1 flex gap-2">
                 <textarea
-                  autoFocus
+                  ref={editRef}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   rows={2}

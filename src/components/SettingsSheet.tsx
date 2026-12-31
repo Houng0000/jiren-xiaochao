@@ -161,6 +161,10 @@ export default function SettingsSheet({ state, actions, onClose, notify, ask }: 
                 <input
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  onFocus={(e) => {
+                    const el = e.currentTarget;
+                    setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 120);
+                  }}
                   inputMode="numeric"
                   placeholder="輸入 4 位數字"
                   className="h-11 min-w-0 flex-1 rounded-2xl border border-line px-4 outline-none"

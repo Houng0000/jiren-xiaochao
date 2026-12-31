@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Eye, EyeOff, Plus, Settings } from 'lucide-react';
 import { APP_NAME, ENABLE_PAYWALL_MOCK, FREE_LIMIT } from './config/appConfig';
 import { useAppStore } from './hooks/useAppStore';
+import { useVisualViewport } from './hooks/useVisualViewport';
 import { collectGroups, collectTags, matchPerson, type TagMode } from './utils/filter';
 import ConfirmDialog from './components/ConfirmDialog';
 import EditPersonSheet from './components/EditPersonSheet';
@@ -27,6 +28,7 @@ function shouldShowInstallHint(): boolean {
 export default function App() {
   const { state, actions } = useAppStore();
   const { people, settings } = state;
+  const vv = useVisualViewport();
 
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string | null>(null);
@@ -87,6 +89,7 @@ export default function App() {
   }, [people.length]);
 
   const detail = people.find((p) => p.id === detailId) ?? null;
+  const overlayOpen = showAdd || showSettings || editing || paywall || !!ask;
   useEffect(() => {
     if (detailId && !detail) {
       setDetailId(null);
@@ -118,7 +121,10 @@ export default function App() {
 
   return (
     <div className="flex min-h-full items-center justify-center md:py-6">
-      <div className="relative mx-auto flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper md:h-[min(880px,calc(100dvh-48px))] md:rounded-[36px] md:shadow-[0_20px_60px_rgba(40,40,30,0.18)] md:ring-1 md:ring-black/5">
+      <div
+        className="relative mx-auto flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper md:h-[min(880px,calc(100dvh-48px))] md:rounded-[36px] md:shadow-[0_20px_60px_rgba(40,40,30,0.18)] md:ring-1 md:ring-black/5"
+        style={vv.isKeyboardOpen ? vv.frameStyle : undefined}
+      >
         {/* Home */}
         <header className="pt-safe">
           <div className="flex h-16 items-center justify-between px-5">
@@ -157,7 +163,7 @@ export default function App() {
           />
         )}
 
-        <main className="flex-1 overflow-y-auto pb-28">
+        <main className={`flex-1 ${overlayOpen || detail ? 'overflow-hidden' : 'overflow-y-auto'} ${vv.isKeyboardOpen ? 'pb-4' : 'pb-28'}`}>
           {shouldShowInstallHint() && !settings.hasSeenInstallHint && (
             <InstallHint onClose={() => actions.updateSettings({ hasSeenInstallHint: true })} />
           )}
@@ -180,14 +186,16 @@ export default function App() {
           )}
         </main>
 
-        <button
-          onClick={openAdd}
-          aria-label="快速新增"
-          className="absolute right-5 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-[0_8px_24px_rgba(40,40,30,0.3)] active:scale-95"
-          style={{ bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}
-        >
-          <Plus size={26} />
-        </button>
+        {!vv.isKeyboardOpen && (
+          <button
+            onClick={openAdd}
+            aria-label="快速新增"
+            className="absolute right-5 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-[0_8px_24px_rgba(40,40,30,0.3)] active:scale-95"
+            style={{ bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}
+          >
+            <Plus size={26} />
+          </button>
+        )}
 
         {/* Detail */}
         {detail && (
@@ -200,6 +208,7 @@ export default function App() {
             onEdit={() => setEditing(true)}
             onToggleBlur={() => actions.updateSettings({ privacyBlur: !blur })}
             notify={notify}
+            overlayOpen={editing || !!ask}
             confirmDeleteNote={(noteId) =>
               setAsk({
                 title: '刪除這則備註？',

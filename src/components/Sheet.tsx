@@ -24,7 +24,7 @@ export default function Sheet({
     <div className="absolute inset-0 z-40 flex flex-col justify-end anim-fade" style={vv.frameStyle}>
       <div className="absolute inset-0 touch-none bg-black/30" onClick={onClose} />
       <div className="anim-sheet relative flex max-h-[calc(100%-16px)] flex-col rounded-t-[28px] bg-paper shadow-2xl">
-        <div className="flex shrink-0 items-center justify-between px-5 pb-1 pt-3">
+        <div className="flex shrink-0 touch-none items-center justify-between px-5 pb-1 pt-3">
           <h2 className="text-[18px] font-semibold">{title}</h2>
           <button onClick={onClose} aria-label="關閉" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sub shadow-card">
             <X size={18} />

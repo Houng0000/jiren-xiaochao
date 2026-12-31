@@ -19,12 +19,13 @@ interface Props {
   onEdit: () => void;
   onToggleBlur: () => void;
   notify: (msg: string) => void;
+  overlayOpen?: boolean;
   confirmDeleteNote: (noteId: string) => void;
 }
 
 const iconBtn = 'flex h-11 w-11 items-center justify-center rounded-full active:bg-black/5';
 
-export default function PersonDetail({ person, blur, actions, onBack, onEdit, onToggleBlur, notify, confirmDeleteNote }: Props) {
+export default function PersonDetail({ person, blur, actions, onBack, onEdit, onToggleBlur, notify, overlayOpen, confirmDeleteNote }: Props) {
   const [noteText, setNoteText] = useState('');
   const [tagText, setTagText] = useState('');
   const [tagCat, setTagCat] = useState<TagCategory>('alert');
@@ -87,7 +88,7 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pb-6">
+      <div className={`flex-1 ${tagSheet || overlayOpen ? 'overflow-hidden' : 'overflow-y-auto'} overscroll-contain px-4 pb-6`}>
         <div className="flex items-center gap-3.5 px-1">
           <Avatar name={person.name} color={person.avatarColor} size={56} />
           <div className="min-w-0">
@@ -140,6 +141,10 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
               <input
                 value={relation}
                 onChange={(e) => setRelation(e.target.value)}
+                onFocus={(e) => {
+                  const el = e.currentTarget;
+                  setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 120);
+                }}
                 placeholder="關聯註記，例：陳小姐介紹"
                 className="mt-3 h-11 w-full rounded-xl bg-[#F6F6F3] px-3 outline-none placeholder:text-[#A9A8A0]"
               />
