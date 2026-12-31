@@ -26,8 +26,25 @@ export default function EditPersonSheet({
   const toggle = (g: string) => setGroups((s) => (s.includes(g) ? s.filter((x) => x !== g) : [...s, g]));
 
   return (
-    <Sheet title="編輯基本資料" onClose={onClose}>
-      <div className="space-y-3">
+    <Sheet
+      title="編輯基本資料"
+      onClose={onClose}
+      footer={
+        <div className="flex gap-2">
+          <button onClick={onDelete} className="h-12 shrink-0 rounded-2xl bg-alert-bg px-5 text-[15px] font-medium text-alert-fg">
+            刪除
+          </button>
+          <button
+            disabled={!name.trim()}
+            onClick={() => onSave({ name: name.trim(), subtitle: subtitle.trim(), groups })}
+            className="h-12 flex-1 rounded-2xl bg-ink text-[16px] font-medium text-white disabled:opacity-30"
+          >
+            儲存
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-2.5">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="暱稱／稱呼" className={`${field} h-12`} />
         <input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="副標（防撞名）" className={`${field} h-12`} />
         <div>
@@ -57,16 +74,6 @@ export default function EditPersonSheet({
             </button>
           </div>
         </div>
-        <button
-          disabled={!name.trim()}
-          onClick={() => onSave({ name: name.trim(), subtitle: subtitle.trim(), groups })}
-          className="h-12 w-full rounded-2xl bg-ink text-[16px] font-medium text-white disabled:opacity-30"
-        >
-          儲存
-        </button>
-        <button onClick={onDelete} className="h-12 w-full rounded-2xl bg-alert-bg text-[15px] font-medium text-alert-fg">
-          刪除這個人
-        </button>
       </div>
     </Sheet>
   );
