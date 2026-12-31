@@ -9,6 +9,7 @@ import Sheet from './Sheet';
 import TagPill from './TagPill';
 import Sensitive from './Sensitive';
 import Timeline from './Timeline';
+import { bottomInset, useVisualViewport } from '../hooks/useVisualViewport';
 
 interface Props {
   person: PersonCard;
@@ -31,6 +32,7 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
   const [editMode, setEditMode] = useState(false);
   const [tagSheet, setTagSheet] = useState(false);
   const [relation, setRelation] = useState(person.relationNote);
+  const vv = useVisualViewport();
 
   // alert 永遠排最前面
   const orderedTags = [...person.tags.filter((t) => t.category === 'alert'), ...person.tags.filter((t) => t.category === 'prefer')];
@@ -58,7 +60,7 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
   };
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col bg-paper anim-fade">
+    <div className="absolute inset-0 z-20 flex flex-col bg-paper anim-fade" style={vv.frameStyle}>
       <div className="pt-safe">
         <div className="flex h-14 items-center justify-between px-3">
           <button
@@ -176,8 +178,8 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
       </div>
 
       {/* 底部常駐輸入列 */}
-      <div className="border-t border-line bg-paper px-4 pt-2.5 pb-safe">
-        <div className="mb-2.5 flex gap-2">
+      <div className="shrink-0 border-t border-line bg-paper px-4 pt-2.5" style={{ paddingBottom: bottomInset(vv.isKeyboardOpen, 10) }}>
+        <div className="flex gap-2">
           <input
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
@@ -198,9 +200,38 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
       </div>
 
       {tagSheet && (
-        <Sheet title="新增標籤" onClose={() => setTagSheet(false)}>
+        <Sheet
+          title="新增標籤"
+          onClose={() => setTagSheet(false)}
+          footer={
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setTagCat((c) => (c === 'alert' ? 'prefer' : 'alert'))}
+                className={`h-11 shrink-0 rounded-2xl px-3 text-[14px] font-medium ${tagCat === 'alert' ? 'bg-alert-bg text-alert-fg' : 'bg-[#EEEDE8] text-sub'}`}
+              >
+                {tagCat === 'alert' ? '禁忌' : '偏好'}
+              </button>
+              <input
+                value={tagText}
+                onChange={(e) => setTagText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && submitTag()}
+                placeholder="自訂標籤，例：無糖去冰"
+                className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-white px-3 outline-none"
+              />
+              <button
+                onClick={submitTag}
+                disabled={!tagText.trim()}
+                aria-label="加入標籤"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-white disabled:opacity-30"
+              >
+                <Plus size={18} />
+              </button>
+            </div>
+          }
+        >
+          {missing.length === 0 && <div className="py-2 text-[14px] text-sub">範本都加過了，可以在下方輸入自訂標籤。</div>}
           {missing.length > 0 && (
-            <div className="mb-4">
+            <div className="pb-2">
               <div className="mb-2 text-[13px] text-sub">常用範本，點一下加入</div>
               <div className="flex flex-wrap gap-2">
                 {missing.map((t) => (
@@ -218,30 +249,6 @@ export default function PersonDetail({ person, blur, actions, onBack, onEdit, on
               </div>
             </div>
           )}
-          <div className="mb-2 text-[13px] text-sub">自訂標籤</div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTagCat((c) => (c === 'alert' ? 'prefer' : 'alert'))}
-              className={`h-11 shrink-0 rounded-2xl px-3 text-[14px] font-medium ${tagCat === 'alert' ? 'bg-alert-bg text-alert-fg' : 'bg-[#EEEDE8] text-sub'}`}
-            >
-              {tagCat === 'alert' ? '禁忌' : '偏好'}
-            </button>
-            <input
-              value={tagText}
-              onChange={(e) => setTagText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && submitTag()}
-              placeholder="例：無糖去冰"
-              className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-white px-3 outline-none"
-            />
-            <button
-              onClick={submitTag}
-              disabled={!tagText.trim()}
-              aria-label="加入標籤"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-white disabled:opacity-30"
-            >
-              <Plus size={18} />
-            </button>
-          </div>
         </Sheet>
       )}
     </div>
